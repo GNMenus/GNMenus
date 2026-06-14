@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GN Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+    --bg:#f7f8fc;
+    --card:rgba(255,255,255,.72);
+    --text:#111827;
+    --border:rgba(0,0,0,.08);
+    --accent:#4f46e5;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    overflow:hidden;
+    height:100vh;
+}
+
+/* =========================
+BACKGROUND
+========================= */
+
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+}
+
+.bg-blur{
+    position:fixed;
+    width:500px;
+    height:500px;
+    border-radius:50%;
+    filter:blur(120px);
+    opacity:.18;
+    z-index:-1;
+}
+
+.blur1{
+    background:#4f46e5;
+    top:-120px;
+    left:-120px;
+}
+
+.blur2{
+    background:#818cf8;
+    bottom:-150px;
+    right:-150px;
+}
+
+/* =========================
+TOPBAR
+========================= */
+
+.topbar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:72px;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    padding:0 22px;
+
+    background:rgba(255,255,255,.55);
+    backdrop-filter:blur(18px);
+
+    border-bottom:1px solid var(--border);
+}
+
+/* USER */
+
+.user{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.pfp{
+    width:42px;
+    height:42px;
+
+    border-radius:50%;
+    overflow:hidden;
+
+    background:var(--accent);
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    color:white;
+    font-weight:700;
+}
+
+.pfp img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.user-info{
+    display:flex;
+    flex-direction:column;
+}
+
+.display-name{
+    font-weight:700;
+}
+
+.username{
+    font-size:12px;
+    opacity:.6;
+}
+
+/* TABS */
+
+.tabs{
+    display:flex;
+    gap:10px;
+}
+
+.tab{
+    padding:11px 16px;
+    border-radius:12px;
+    cursor:pointer;
+    position:relative;
+
+    transition:.25s;
+}
+
+.tab:hover{
+    background:rgba(0,0,0,.05);
+    transform:translateY(-2px);
+}
+
+.tab::after{
+    content:"";
+    position:absolute;
+
+    left:50%;
+    bottom:0;
+
+    width:0%;
+    height:2px;
+
+    background:var(--accent);
+
+    transition:.25s;
+    transform:translateX(-50%);
+}
+
+.tab:hover::after{
+    width:90%;
+}
+
+/* ACTIONS */
+
+.actions{
+    display:flex;
+    gap:10px;
+}
+
+.btn{
+    border:none;
+    cursor:pointer;
+
+    padding:11px 16px;
+    border-radius:12px;
+
+    font-weight:600;
+
+    transition:.25s;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
+}
+
+.profile-btn{
+    background:var(--accent);
+    color:white;
+}
+
+.logout-btn{
+    background:#ef4444;
+    color:white;
+}
+
+/* MAIN */
+
+.main{
+    height:100vh;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+
+    text-align:center;
+}
+
+.main h1{
+    font-size:54px;
+    font-weight:800;
+}
+
+.main p{
+    margin-top:12px;
+    opacity:.6;
+    font-size:18px;
+}
+
+/* PROFILE WINDOW */
+
+.profile-overlay{
+    position:fixed;
+    inset:0;
+
+    background:rgba(0,0,0,.4);
+
+    display:none;
+    align-items:center;
+    justify-content:center;
+
+    z-index:1000;
+}
+
+.profile-card{
+
+    width:950px;
+    max-width:95vw;
+
+    height:650px;
+
+    border-radius:28px;
+
+    overflow:hidden;
+
+    background:var(--card);
+    backdrop-filter:blur(25px);
+
+    border:1px solid var(--border);
+
+    display:flex;
+}
+
+/* LEFT MENU */
+
+.profile-sidebar{
+    width:250px;
+
+    border-right:1px solid var(--border);
+
+    padding:20px;
+}
+
+.profile-menu-item{
+    padding:14px;
+    border-radius:12px;
+    cursor:pointer;
+
+    margin-bottom:8px;
+
+    transition:.2s;
+}
+
+.profile-menu-item:hover{
+    background:rgba(0,0,0,.05);
+}
+
+/* RIGHT CONTENT */
+
+.profile-content{
+    flex:1;
+    padding:25px;
+    overflow:auto;
+}
+
+/* MOBILE */
+
+@media(max-width:900px){
+
+    .tabs{
+        display:none;
+    }
+
+    .profile-card{
+        flex-direction:column;
+        height:90vh;
+    }
+
+    .profile-sidebar{
+        width:100%;
+        border-right:none;
+        border-bottom:1px solid var(--border);
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="bg-blur blur1"></div>
+<div class="bg-blur blur2"></div>
+
+<!-- TOPBAR -->
+
+<div class="topbar">
+
+    <div class="user">
+
+        <div class="pfp" id="pfp">
+            U
+        </div>
+
+        <div class="user-info">
+
+            <div class="display-name" id="displayName">
+                User
+            </div>
+
+            <div class="username" id="username">
+                @user
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="tabs">
+
+        <div class="tab">Home</div>
+        <div class="tab">Hack</div>
+        <div class="tab">Extension</div>
+        <div class="tab">SEB</div>
+
+    </div>
+
+    <div class="actions">
+
+        <button class="btn profile-btn"
+        onclick="openProfile()">
+            Profile
+        </button>
+
+        <button class="btn logout-btn"
+        onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+    <h1>Welcome Back</h1>
+
+    <p>
+        Manage your account and subscription.
+    </p>
+
+</div>
+
+<!-- PROFILE OVERLAY -->
+
+<div class="profile-overlay" id="profileOverlay">
+
+    <div class="profile-card">
+
+        <!-- SIDEBAR -->
+
+        <div class="profile-sidebar">
+
+            <div class="profile-menu-item"
+            onclick="showSection('account')">
+                👤 Account
+            </div>
+
+            <div class="profile-menu-item"
+            onclick="showSection('appearance')">
+                🎨 Appearance
+            </div>
+
+            <div class="profile-menu-item"
+            onclick="showSection('subscription')">
+                ⭐ Subscription
+            </div>
+
+            <div class="profile-menu-item"
+            onclick="closeProfile()">
+                ❌ Close
+            </div>
+
+        </div>
+
+        <!-- CONTENT -->
+
+        <div class="profile-content">
+
+            <!-- ACCOUNT -->
+
+            <div id="accountSection">
+
+                <h2>Account Settings</h2>
+
+                <br>
+
+                <div id="bannerPreview"
+                style="
+                height:180px;
+                border-radius:18px;
+                background:linear-gradient(
+                135deg,
+                var(--accent),
+                #818cf8
+                );
+                position:relative;
+                margin-bottom:70px;
+                overflow:hidden;
+                ">
+
+                    <div id="avatarPreview"
+
+                    style="
+                    width:120px;
+                    height:120px;
+                    border-radius:50%;
+
+                    background:white;
+
+                    position:absolute;
+                    left:20px;
+                    bottom:-40px;
+
+                    border:5px solid white;
+
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+
+                    font-size:40px;
+                    font-weight:700;
+                    ">
+
+                    U
+
+                    </div>
+
+                </div>
+
+                <label>Avatar</label>
+                <input type="file"
+                id="avatarInput"
+                accept="image/*">
+
+                <br><br>
+
+                <label>Banner</label>
+                <input type="file"
+                id="bannerInput"
+                accept="image/*">
+
+                <br><br>
+
+                <label>Display Name</label>
+                <input id="displayInput">
+
+                <br><br>
+
+                <label>Username</label>
+                <input id="usernameInput">
+
+                <br><br>
+
+                <label>Email</label>
+                <input id="emailInput">
+
+                <br><br>
+
+                <label>Bio</label>
+
+                <textarea
+                id="bioInput"
+
+                style="
+                width:100%;
+                height:120px;
+                padding:12px;
+                border-radius:12px;
+                border:1px solid var(--border);
+                "></textarea>
+
+                <button
+                class="btn profile-btn"
+                style="
+                width:100%;
+                margin-top:15px;
+                ">
+                Save Profile
+                </button>
+
+            </div>
+
+            <!-- APPEARANCE -->
+
+            <div
+            id="appearanceSection"
+            style="display:none;">
+
+                <h2>Appearance</h2>
+
+                <br>
+
+                <p>
+                    Choose your accent color.
+                </p>
+
+                <br>
+
+                <input
+                type="color"
+                id="accentPicker"
+
+                value="#4f46e5"
+
+                style="
+                width:100px;
+                height:60px;
+                border:none;
+                background:none;
+                ">
+
+            </div>
+
+            <!-- SUBSCRIPTIONS -->
+
+            <div
+            id="subscriptionSection"
+            style="display:none;">
+
+                <h2>GN Premium</h2>
+
+                <br>
+
+                <label>
+                    Duration
+                </label>
+
+                <select
+                id="durationSelect"
+                onchange="updatePrice()"
+
+                style="
+                width:100%;
+                padding:12px;
+                margin-top:10px;
+
+                border-radius:12px;
+                border:1px solid var(--border);
+                ">
+
+                    <option value="1">
+                        1 Month
+                    </option>
+
+                    <option value="3">
+                        3 Months (-5%)
+                    </option>
+
+                    <option value="6">
+                        6 Months (-10%)
+                    </option>
+
+                    <option value="12">
+                        12 Months (-20%)
+                    </option>
+
+                </select>
+
+                <br><br>
+
+                <label>
+                    Coupon
+                </label>
+
+                <div style="
+                display:flex;
+                gap:10px;
+                margin-top:10px;
+                ">
+
+                    <input
+                    id="couponInput"
+                    placeholder="Coupon">
+
+                    <button
+                    class="btn profile-btn"
+                    onclick="applyCoupon()">
+
+                    Apply
+
+                    </button>
+
+                </div>
+
+                <br><br>
+
+                <!-- CARDS -->
+
+                <div style="
+                display:grid;
+                grid-template-columns:
+                repeat(auto-fit,minmax(220px,1fr));
+
+                gap:15px;
+                ">
+
+                    <!-- PLUS -->
+
+                    <div style="
+                    background:white;
+                    padding:20px;
+                    border-radius:18px;
+                    border:2px solid var(--accent);
+                    ">
+
+                        <h3>Plus</h3>
+
+                        <br>
+
+                        <h1>€2.49</h1>
+
+                        <br>
+
+                        <button
+                        class="btn profile-btn"
+                        style="width:100%;"
+
+                        onclick="selectPlan(
+                        'Plus',
+                        2.49
+                        )">
+
+                        Select
+
+                        </button>
+
+                    </div>
+
+                    <!-- PLUS+ -->
+
+                    <div style="
+                    background:white;
+                    padding:20px;
+                    border-radius:18px;
+                    border:2px solid #818cf8;
+                    ">
+
+                        <h3>Plus+</h3>
+
+                        <br>
+
+                        <h1>€5.00</h1>
+
+                        <br>
+
+                        <button
+                        class="btn profile-btn"
+                        style="width:100%;"
+
+                        onclick="selectPlan(
+                        'Plus+',
+                        5
+                        )">
+
+                        Select
+
+                        </button>
+
+                    </div>
+
+                    <!-- PLUS++ -->
+
+                    <div style="
+                    background:white;
+                    padding:20px;
+                    border-radius:18px;
+                    border:2px solid #c084fc;
+                    ">
+
+                        <h3>Plus++</h3>
+
+                        <br>
+
+                        <h1>€10.00</h1>
+
+                        <br>
+
+                        <button
+                        class="btn profile-btn"
+                        style="width:100%;"
+
+                        onclick="selectPlan(
+                        'Plus++',
+                        10
+                        )">
+
+                        Select
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- CHECKOUT -->
+
+                <div
+                id="checkoutBox"
+
+                style="
+                display:none;
+                margin-top:20px;
+
+                background:white;
+                padding:20px;
+                border-radius:18px;
+                ">
+
+                    <h3 id="selectedPlan">
+                        Plan
+                    </h3>
+
+                    <br>
+
+                    <h1
+                    id="finalPrice">
+
+                    €0.00
+
+                    </h1>
+
+                    <br>
+
+                    <button
+                    class="btn profile-btn"
+                    style="width:100%;"
+                    onclick="purchasePlan()">
+
+                    Purchase
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- TOASTS -->
+
+<div id="toastContainer"
+
+style="
+position:fixed;
+right:20px;
+bottom:20px;
+z-index:9999;
+">
+</div>
+
+
+<script>
+
+/* =========================
+SESSION
+========================= */
+
+const user =
+localStorage.getItem("session");
+
+if(!user){
+    window.location.href =
+    "Login.html";
+}
+
+/* =========================
+PROFILE DATA
+========================= */
+
+let profile =
+JSON.parse(
+localStorage.getItem(
+"profile_"+user
+) || "{}"
+);
+
+document.getElementById("displayName")
+.innerText =
+profile.displayName || user;
+
+document.getElementById("username")
+.innerText =
+"@" + (profile.username || user);
+
+document.getElementById("displayInput")
+.value =
+profile.displayName || user;
+
+document.getElementById("usernameInput")
+.value =
+profile.username || user;
+
+document.getElementById("emailInput")
+.value =
+profile.email || "";
+
+document.getElementById("bioInput")
+.value =
+profile.bio || "";
+
+/* =========================
+PROFILE MENU
+========================= */
+
+function openProfile(){
+
+document.getElementById(
+"profileOverlay"
+).style.display="flex";
+
+}
+
+function closeProfile(){
+
+document.getElementById(
+"profileOverlay"
+).style.display="none";
+
+}
+
+function showSection(section){
+
+document.getElementById(
+"accountSection"
+).style.display="none";
+
+document.getElementById(
+"appearanceSection"
+).style.display="none";
+
+document.getElementById(
+"subscriptionSection"
+).style.display="none";
+
+if(section==="account")
+document.getElementById(
+"accountSection"
+).style.display="block";
+
+if(section==="appearance")
+document.getElementById(
+"appearanceSection"
+).style.display="block";
+
+if(section==="subscription")
+document.getElementById(
+"subscriptionSection"
+).style.display="block";
+
+}
+
+/* =========================
+SAVE PROFILE
+========================= */
+
+document.querySelector(
+"#accountSection .profile-btn"
+).onclick = saveProfile;
+
+function saveProfile(){
+
+profile.displayName =
+document.getElementById(
+"displayInput"
+).value;
+
+profile.username =
+document.getElementById(
+"usernameInput"
+).value;
+
+profile.email =
+document.getElementById(
+"emailInput"
+).value;
+
+profile.bio =
+document.getElementById(
+"bioInput"
+).value;
+
+localStorage.setItem(
+"profile_"+user,
+JSON.stringify(profile)
+);
+
+document.getElementById(
+"displayName"
+).innerText =
+profile.displayName;
+
+document.getElementById(
+"username"
+).innerText =
+"@" + profile.username;
+
+showToast(
+"✅ Profile saved"
+);
+
+}
+
+/* =========================
+AVATAR UPLOAD
+========================= */
+
+const avatarInput =
+document.getElementById(
+"avatarInput"
+);
+
+avatarInput.addEventListener(
+"change",
+function(){
+
+const file =
+this.files[0];
+
+if(!file) return;
+
+const reader =
+new FileReader();
+
+reader.onload = function(e){
+
+profile.avatar =
+e.target.result;
+
+localStorage.setItem(
+"profile_"+user,
+JSON.stringify(profile)
+);
+
+loadAvatar();
+
+};
+
+reader.readAsDataURL(file);
+
+}
+);
+
+function loadAvatar(){
+
+if(profile.avatar){
+
+document.getElementById(
+"avatarPreview"
+).innerHTML =
+`<img src="${profile.avatar}"
+style="width:100%;
+height:100%;
+object-fit:cover;">`;
+
+document.getElementById(
+"pfp"
+).innerHTML =
+`<img src="${profile.avatar}"
+style="width:100%;
+height:100%;
+object-fit:cover;">`;
+
+}
+
+}
+
+loadAvatar();
+
+/* =========================
+BANNER UPLOAD
+========================= */
+
+const bannerInput =
+document.getElementById(
+"bannerInput"
+);
+
+bannerInput.addEventListener(
+"change",
+function(){
+
+const file =
+this.files[0];
+
+if(!file) return;
+
+const reader =
+new FileReader();
+
+reader.onload = function(e){
+
+profile.banner =
+e.target.result;
+
+localStorage.setItem(
+"profile_"+user,
+JSON.stringify(profile)
+);
+
+loadBanner();
+
+};
+
+reader.readAsDataURL(file);
+
+}
+);
+
+function loadBanner(){
+
+if(profile.banner){
+
+document.getElementById(
+"bannerPreview"
+).style.background =
+`url(${profile.banner})
+center/cover`;
+
+}
+
+}
+
+loadBanner();
+
+/* =========================
+ACCENT COLOR
+========================= */
+
+const picker =
+document.getElementById(
+"accentPicker"
+);
+
+if(profile.color){
+
+document.documentElement
+.style.setProperty(
+"--accent",
+profile.color
+);
+
+picker.value =
+profile.color;
+
+}
+
+picker.addEventListener(
+"input",
+function(){
+
+profile.color =
+this.value;
+
+document.documentElement
+.style.setProperty(
+"--accent",
+this.value
+);
+
+localStorage.setItem(
+"profile_"+user,
+JSON.stringify(profile)
+);
+
+}
+);
+
+/* =========================
+SUBSCRIPTIONS
+========================= */
+
+let selectedPrice = 0;
+let selectedPlan = "";
+let discount = 0;
+
+function selectPlan(
+name,
+price
+){
+
+selectedPlan = name;
+selectedPrice = price;
+
+document.getElementById(
+"checkoutBox"
+).style.display="block";
+
+document.getElementById(
+"selectedPlan"
+).innerText =
+name;
+
+updatePrice();
+
+}
+
+function applyCoupon(){
+
+const code =
+document.getElementById(
+"couponInput"
+).value.trim();
+
+if(code==="Coupon"){
+
+discount = 10;
+
+showToast(
+"🎉 10% discount applied"
+);
+
+updatePrice();
+
+}else{
+
+showToast(
+"❌ Invalid coupon"
+);
+
+}
+
+}
+
+function updatePrice(){
+
+if(!selectedPrice) return;
+
+let duration =
+Number(
+document.getElementById(
+"durationSelect"
+).value
+);
+
+let price =
+selectedPrice * duration;
+
+if(duration===3)
+price*=0.95;
+
+if(duration===6)
+price*=0.90;
+
+if(duration===12)
+price*=0.80;
+
+price =
+price * ((100-discount)/100);
+
+document.getElementById(
+"finalPrice"
+).innerText =
+"€" + price.toFixed(2);
+
+}
+
+function purchasePlan(){
+
+showToast(
+"⭐ " +
+selectedPlan +
+" activated"
+);
+
+}
+
+/* =========================
+TOASTS
+========================= */
+
+function showToast(text){
+
+const toast =
+document.createElement("div");
+
+toast.innerText = text;
+
+toast.style.cssText=`
+background:white;
+padding:14px 18px;
+border-radius:14px;
+margin-top:10px;
+box-shadow:0 10px 30px rgba(0,0,0,.1);
+animation:slide .25s;
+`;
+
+document.getElementById(
+"toastContainer"
+).appendChild(toast);
+
+setTimeout(()=>{
+toast.remove();
+},4000);
+
+}
+
+/* =========================
+TOS
+========================= */
+
+if(
+!localStorage.getItem(
+"tosAccepted_"+user
+)
+){
+
+fetch("Service.txt")
+.then(r=>r.text())
+.then(text=>{
+
+const accepted =
+confirm(
+text +
+"\n\nAccept TOS?"
+);
+
+if(accepted){
+
+localStorage.setItem(
+"tosAccepted_"+user,
+"true"
+);
+
+}else{
+
+logout();
+
+}
+
+});
+
+}
+
+/* =========================
+LOGOUT
+========================= */
+
+function logout(){
+
+localStorage.removeItem(
+"session"
+);
+
+window.location.href =
+"Login.html";
+
+}
+
+/* =========================
+BACKGROUND CIRCLES
+========================= */
+
+const canvas =
+document.getElementById("bg");
+
+const ctx =
+canvas.getContext("2d");
+
+canvas.width =
+window.innerWidth;
+
+canvas.height =
+window.innerHeight;
+
+let circles = [];
+
+for(let i=0;i<35;i++){
+
+circles.push({
+
+x:
+Math.random()*canvas.width,
+
+y:
+Math.random()*canvas.height,
+
+r:
+Math.random()*90+25,
+
+dx:
+(Math.random()-0.5)*0.4,
+
+dy:
+(Math.random()-0.5)*0.4
+
+});
+
+}
+
+function animate(){
+
+ctx.clearRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+circles.forEach(c=>{
+
+ctx.beginPath();
+
+ctx.fillStyle =
+"rgba(79,70,229,.08)";
+
+ctx.arc(
+c.x,
+c.y,
+c.r,
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+c.x += c.dx;
+c.y += c.dy;
+
+if(
+c.x < -100 ||
+c.x > canvas.width+100
+)
+c.dx *= -1;
+
+if(
+c.y < -100 ||
+c.y > canvas.height+100
+)
+c.dy *= -1;
+
+});
+
+requestAnimationFrame(
+animate
+);
+
+}
+
+animate();
+
+window.addEventListener(
+"resize",
+()=>{
+
+canvas.width =
+window.innerWidth;
+
+canvas.height =
+window.innerHeight;
+
+}
+);
+
+</script>
+
+</body>
+</html>
